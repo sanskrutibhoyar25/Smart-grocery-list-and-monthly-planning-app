@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Planner - Smart Pantry Planner</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>Smart Pantry</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="pantry.html" class="nav-item">
+                    <i class="fas fa-boxes"></i>
+                    <span>Pantry</span>
+                </a>
+                <a href="grocery.html" class="nav-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Grocery List</span>
+                </a>
+                <a href="budget.html" class="nav-item">
+                    <i class="fas fa-wallet"></i>
+                    <span>Budget</span>
+                </a>
+                <a href="mealplanner.html" class="nav-item active">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Meal Planner</span>
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="darkModeToggle" class="dark-mode-btn">
+                    <i class="fas fa-moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="greeting">
+                    <h2>Weekly Meal Planner</h2>
+                    <p>Plan your breakfast, lunch, and dinner for the week</p>
+                </div>
+                <div class="header-actions">
+                    <div class="filter-group">
+                        <label>Week Starting:</label>
+                        <input type="date" id="weekStart" class="filter-select">
+                    </div>
+                    <button class="btn-primary" onclick="loadMealPlan()">
+                        <i class="fas fa-calendar-week"></i> Load Week
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Meal Plan Table -->
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="data-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">Day</th>
+                                <th style="width: 30%;">Breakfast</th>
+                                <th style="width: 30%;">Lunch</th>
+                                <th style="width: 30%;">Dinner</th>
+                                <th style="width: 80px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mealTableBody">
+                            <tr><td colspan="5"><div class="loading-spinner"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 20px; text-align: right;">
+                    <button class="btn-primary" onclick="saveAllMeals()">
+                        <i class="fas fa-save"></i> Save All Meals
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Generate Grocery List from Meals -->
+            <div class="card" style="margin-top: 24px;">
+                <h3 class="card-title"><i class="fas fa-shopping-cart"></i> Generate Grocery List</h3>
+                <p style="color: var(--gray); margin-bottom: 16px;">Generate grocery items needed based on your meal plan</p>
+                <button class="btn-primary" onclick="generateGroceryFromMeals()">
+                    <i class="fas fa-magic"></i> Generate Shopping List
+                </button>
+                <div id="generatedItems" style="margin-top: 16px;"></div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Edit Meal Modal -->
+    <div id="mealModal" class="modal">
+        <div class="modal-content">
+            <h3 id="mealModalTitle">Edit Meal</h3>
+            <form onsubmit="event.preventDefault(); saveMeal();">
+                <input type="hidden" id="editDay">
+                <div class="form-group">
+                    <label><i class="fas fa-sun"></i> Breakfast</label>
+                    <textarea id="editBreakfast" class="form-control" rows="2" placeholder="What's for breakfast? (e.g., Poha, Idli, Omelette)"></textarea>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-cloud-sun"></i> Lunch</label>
+                    <textarea id="editLunch" class="form-control" rows="2" placeholder="What's for lunch? (e.g., Dal Chawal, Roti Sabzi)"></textarea>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-moon"></i> Dinner</label>
+                    <textarea id="editDinner" class="form-control" rows="2" placeholder="What's for dinner? (e.g., Chicken Curry, Veg Biryani)"></textarea>
+                </div>
+                <div class="form-group" style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn-primary">Save Meal</button>
+                    <button type="button" class="btn-outline" onclick="closeMealModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="toastContainer" class="toast-container"></div>
+    
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentMeals = [];
+        let currentWeekStart = '';
+        const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        
+        function getAuthToken() {
+            return localStorage.getItem('token');
+        }
+        
+        function showToast(message, type = 'info') {
+            let container = document.getElementById('toastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+            toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        async function apiRequest(endpoint, options = {}) {
+            const token = getAuthToken();
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
+            const data = await response.json();
+            
+            if (response.status === 401) {
+                localStorage.clear();
+                window.location.href = 'index.html';
+                throw new Error('Session expired');
+            }
+            if (!response.ok) throw new Error(data.error || 'Request failed');
+            return data;
+        }
+        
+        // Load meal plan
+        window.loadMealPlan = async function() {
+            let weekStart = document.getElementById('weekStart').value;
+            const tableBody = document.getElementById('mealTableBody');
+            
+            tableBody.innerHTML = '<tr><td colspan="5"><div class="loading-spinner"></div></td></tr>';
+            
+            if (!weekStart) {
+                const today = new Date();
+                const day = today.getDay();
+                const diff = (day === 0 ? 6 : day - 1);
+                const monday = new Date(today);
+                monday.setDate(today.getDate() - diff);
+                weekStart = monday.toISOString().split('T')[0];
+                document.getElementById('weekStart').value = weekStart;
+            }
+            
+            currentWeekStart = weekStart;
+            
+            try {
+                const data = await apiRequest(`/meals?week_start=${currentWeekStart}`);
+                let meals = data.meals || [];
+                
+                // Create meal plan for all 7 days
+                const completeMeals = [];
+                for (const day of daysOfWeek) {
+                    const existingMeal = meals.find(m => m.day === day);
+                    if (existingMeal) {
+                        completeMeals.push(existingMeal);
+                    } else {
+                        completeMeals.push({
+                            id: null,
+                            day: day,
+                            breakfast: '',
+                            lunch: '',
+                            dinner: '',
+                            week_start_date: currentWeekStart
+                        });
+                    }
+                }
+                currentMeals = completeMeals;
+                renderMealTable();
+            } catch (error) {
+                console.error('Error loading meal plan:', error);
+                tableBody.innerHTML = '<tr><td colspan="5">Failed to load meal plan</td></tr>';
+            }
+        };
+        
+        // Render meal table
+        function renderMealTable() {
+            const tableBody = document.getElementById('mealTableBody');
+            
+            tableBody.innerHTML = currentMeals.map(meal => `
+                <tr>
+                    <td style="font-weight: 600; background: var(--primary-soft);">
+                        <i class="fas ${getDayIcon(meal.day)}"></i> ${meal.day}
+                    </td>
+                    <td style="background: ${meal.breakfast ? 'rgba(111, 207, 151, 0.05)' : 'transparent'}">
+                        ${meal.breakfast ? `<i class="fas fa-check-circle" style="color: #6FCF97; font-size: 12px;"></i> ${escapeHtml(meal.breakfast)}` : '<span style="color: var(--gray);">— Not planned —</span>'}
+                    </td>
+                    <td style="background: ${meal.lunch ? 'rgba(111, 207, 151, 0.05)' : 'transparent'}">
+                        ${meal.lunch ? `<i class="fas fa-check-circle" style="color: #6FCF97; font-size: 12px;"></i> ${escapeHtml(meal.lunch)}` : '<span style="color: var(--gray);">— Not planned —</span>'}
+                    </td>
+                    <td style="background: ${meal.dinner ? 'rgba(111, 207, 151, 0.05)' : 'transparent'}">
+                        ${meal.dinner ? `<i class="fas fa-check-circle" style="color: #6FCF97; font-size: 12px;"></i> ${escapeHtml(meal.dinner)}` : '<span style="color: var(--gray);">— Not planned —</span>'}
+                    </td>
+                    <td>
+                        <button class="btn-sm btn-primary" onclick="openEditMealModal('${meal.day}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function getDayIcon(day) {
+            const icons = {
+                Monday: 'fa-calendar-day',
+                Tuesday: 'fa-calendar-day',
+                Wednesday: 'fa-calendar-day',
+                Thursday: 'fa-calendar-day',
+                Friday: 'fa-calendar-day',
+                Saturday: 'fa-calendar-weekend',
+                Sunday: 'fa-calendar-week'
+            };
+            return icons[day] || 'fa-calendar-alt';
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // Open edit meal modal
+        window.openEditMealModal = function(day) {
+            const meal = currentMeals.find(m => m.day === day);
+            if (!meal) return;
+            
+            document.getElementById('mealModalTitle').innerHTML = `<i class="fas fa-utensils"></i> Edit ${day}'s Meals`;
+            document.getElementById('editDay').value = day;
+            document.getElementById('editBreakfast').value = meal.breakfast || '';
+            document.getElementById('editLunch').value = meal.lunch || '';
+            document.getElementById('editDinner').value = meal.dinner || '';
+            document.getElementById('mealModal').classList.add('active');
+        };
+        
+        // Save individual meal
+        window.saveMeal = async function() {
+            const day = document.getElementById('editDay').value;
+            const breakfast = document.getElementById('editBreakfast').value;
+            const lunch = document.getElementById('editLunch').value;
+            const dinner = document.getElementById('editDinner').value;
+            
+            try {
+                await apiRequest('/meals', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        day: day,
+                        breakfast: breakfast,
+                        lunch: lunch,
+                        dinner: dinner,
+                        week_start: currentWeekStart
+                    })
+                });
+                
+                // Update local data
+                const index = currentMeals.findIndex(m => m.day === day);
+                if (index !== -1) {
+                    currentMeals[index].breakfast = breakfast;
+                    currentMeals[index].lunch = lunch;
+                    currentMeals[index].dinner = dinner;
+                }
+                
+                renderMealTable();
+                showToast(`Meal for ${day} saved successfully!`, 'success');
+                closeMealModal();
+            } catch (error) {
+                console.error('Error saving meal:', error);
+                showToast('Failed to save meal', 'error');
+            }
+        };
+        
+        // Save all meals
+        window.saveAllMeals = async function() {
+            showToast('Saving all meals...', 'info');
+            let saved = 0;
+            
+            for (const meal of currentMeals) {
+                try {
+                    await apiRequest('/meals', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            day: meal.day,
+                            breakfast: meal.breakfast,
+                            lunch: meal.lunch,
+                            dinner: meal.dinner,
+                            week_start: currentWeekStart
+                        })
+                    });
+                    saved++;
+                } catch (error) {
+                    console.error(`Failed to save ${meal.day}:`, error);
+                }
+            }
+            
+            if (saved === currentMeals.length) {
+                showToast(`All ${saved} meals saved successfully!`, 'success');
+            } else {
+                showToast(`${saved} of ${currentMeals.length} meals saved`, 'warning');
+            }
+        };
+        
+        // Generate grocery list from meals
+        window.generateGroceryFromMeals = async function() {
+            const ingredients = new Map();
+            
+            const ingredientKeywords = {
+                'poha': 'Poha', 'idli': 'Idli Batter', 'dosa': 'Dosa Batter', 'upma': 'Rava/Suji',
+                'pasta': 'Pasta', 'noodles': 'Noodles', 'rice': 'Rice', 'biryani': 'Biryani Rice',
+                'bread': 'Bread', 'toast': 'Bread', 'sandwich': 'Bread',
+                'milk': 'Milk', 'cheese': 'Cheese', 'paneer': 'Paneer', 'yogurt': 'Yogurt', 'curd': 'Curd',
+                'eggs': 'Eggs', 'butter': 'Butter', 'ghee': 'Ghee',
+                'chicken': 'Chicken', 'mutton': 'Mutton', 'fish': 'Fish', 'egg': 'Eggs',
+                'tomato': 'Tomatoes', 'onion': 'Onions', 'garlic': 'Garlic', 'ginger': 'Ginger',
+                'potato': 'Potatoes', 'carrot': 'Carrots', 'peas': 'Peas', 'beans': 'Beans',
+                'dal': 'Dal', 'lentils': 'Lentils', 'chana': 'Chana', 'rajma': 'Rajma',
+                'roti': 'Roti/Chapati', 'naan': 'Naan', 'paratha': 'Paratha',
+                'sabzi': 'Mixed Vegetables', 'curry': 'Curry Masala'
+            };
+            
+            for (const meal of currentMeals) {
+                const mealText = `${meal.breakfast} ${meal.lunch} ${meal.dinner}`.toLowerCase();
+                for (const [keyword, displayName] of Object.entries(ingredientKeywords)) {
+                    if (mealText.includes(keyword)) {
+                        ingredients.set(displayName, (ingredients.get(displayName) || 0) + 1);
+                    }
+                }
+            }
+            
+            if (ingredients.size === 0) {
+                showToast('No ingredients detected. Please add more details to your meals.', 'warning');
+                return;
+            }
+            
+            const added = [];
+            const alreadyExist = [];
+            
+            for (const [itemName] of ingredients) {
+                try {
+                    await apiRequest('/grocery', {
+                        method: 'POST',
+                        body: JSON.stringify({ item_name: itemName, category: 'Groceries' })
+                    });
+                    added.push(itemName);
+                } catch (error) {
+                    if (error.message && error.message.includes('already')) {
+                        alreadyExist.push(itemName);
+                    }
+                }
+            }
+            
+            const resultDiv = document.getElementById('generatedItems');
+            if (added.length > 0) {
+                resultDiv.innerHTML = `
+                    <div class="alert-item success" style="margin-top: 16px;">
+                        <i class="fas fa-check-circle"></i>
+                        <strong>Added to grocery list:</strong> ${added.join(', ')}
+                        ${alreadyExist.length ? `<br><small>Already in list: ${alreadyExist.join(', ')}</small>` : ''}
+                    </div>
+                `;
+                showToast(`Added ${added.length} items to grocery list!`, 'success');
+                setTimeout(() => resultDiv.innerHTML = '', 5000);
+            } else {
+                resultDiv.innerHTML = `<div class="alert-item warning">Items already in your grocery list: ${alreadyExist.join(', ')}</div>`;
+            }
+        };
+        
+        // Close modal
+        window.closeMealModal = function() {
+            document.getElementById('mealModal').classList.remove('active');
+        };
+        
+        // Logout
+        function logout() {
+            localStorage.clear();
+            showToast('Logged out', 'success');
+            setTimeout(() => window.location.href = 'index.html', 500);
+        }
+        
+        // Dark mode
+        function initDarkMode() {
+            const btn = document.getElementById('darkModeToggle');
+            if (!btn) return;
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+            btn.addEventListener('click', () => {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (isDark) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                }
+            });
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = getAuthToken();
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+            initDarkMode();
+            loadMealPlan();
+            document.getElementById('logoutBtn')?.addEventListener('click', logout);
+            
+            // Close modal on outside click
+            const modal = document.getElementById('mealModal');
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeMealModal();
+                });
+            }
+        });
+    </script>
+    <script>
+    // Global logout function - Works on every page
+    (function() {
+        // Function to clear all data and logout
+        window.performLogout = function() {
+            // Clear all localStorage
+            localStorage.clear();
+            sessionStorage.clear();
+            
+            // Clear any cookies if present
+            document.cookie.split(";").forEach(function(c) { 
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+            });
+            
+            // Show message
+            alert('Logged out successfully!');
+            
+            // Redirect to login page
+            window.location.href = 'index.html';
+        };
+        
+        // Find logout button and attach event
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                // Remove any existing event listeners
+                const newBtn = logoutBtn.cloneNode(true);
+                logoutBtn.parentNode.replaceChild(newBtn, logoutBtn);
+                
+                // Add new click event
+                newBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (confirm('Are you sure you want to logout?')) {
+                        window.performLogout();
+                    }
+                });
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

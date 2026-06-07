@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Pantry Planner</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>Smart Pantry</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="pantry.html" class="nav-item">
+                    <i class="fas fa-boxes"></i>
+                    <span>Pantry</span>
+                </a>
+                <a href="grocery.html" class="nav-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Grocery List</span>
+                </a>
+                <a href="budget.html" class="nav-item">
+                    <i class="fas fa-wallet"></i>
+                    <span>Budget</span>
+                </a>
+                <a href="mealplanner.html" class="nav-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Meal Planner</span>
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="darkModeToggle" class="dark-mode-btn">
+                    <i class="fas fa-moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="greeting">
+                    <h2 id="greetingText">Welcome back, <span id="userName">User</span>!</h2>
+                    <p id="currentDate"></p>
+                </div>
+            </header>
+            
+            <!-- Dashboard Cards -->
+            <div class="dashboard-grid">
+                <!-- Budget Summary Card -->
+                <div class="dashboard-card glass">
+                    <div class="card-header">
+                        <h3><i class="fas fa-wallet"></i> Budget Summary</h3>
+                    </div>
+                    <div class="budget-stats" id="budgetStats">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Budget</span>
+                            <span class="stat-value" id="totalBudget">$0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Spent</span>
+                            <span class="stat-value" id="spentAmount">$0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Remaining</span>
+                            <span class="stat-value highlight" id="remainingAmount">$0</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="budgetProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <!-- Pantry Health Score Card -->
+                <div class="dashboard-card glass">
+                    <div class="card-header">
+                        <h3><i class="fas fa-heartbeat"></i> Pantry Health</h3>
+                    </div>
+                    <div class="health-score">
+                        <div class="score-circle">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" class="score-bg"></circle>
+                                <circle cx="50" cy="50" r="45" class="score-fill" id="healthCircle"></circle>
+                            </svg>
+                            <div class="score-text">
+                                <span id="healthScore">0</span>
+                                <small>%</small>
+                            </div>
+                        </div>
+                        <p id="healthMessage">Loading...</p>
+                    </div>
+                </div>
+                
+                <!-- Alerts Card -->
+                <div class="dashboard-card glass">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bell"></i> Alerts</h3>
+                    </div>
+                    <div class="alerts-list" id="alertsList">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+                
+                <!-- Grocery Recommendations -->
+                <div class="dashboard-card glass">
+                    <div class="card-header">
+                        <h3><i class="fas fa-lightbulb"></i> Smart Recommendations</h3>
+                        <a href="grocery.html" class="view-link">View All</a>
+                    </div>
+                    <div class="recommendations-list" id="recommendationsList">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-card glass">
+                    <h3>Monthly Spending Trend</h3>
+                    <canvas id="spendingChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="window.location.href='pantry.html'">
+                        <i class="fas fa-plus-circle"></i> Add Item
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='grocery.html'">
+                        <i class="fas fa-list"></i> Create List
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='mealplanner.html'">
+                        <i class="fas fa-calendar-week"></i> Plan Meals
+                    </button>
+                    <button class="action-btn" onclick="refreshDashboard()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:5000/api';
+        
+        function getAuthToken() {
+            return localStorage.getItem('token');
+        }
+        
+        function showToast(message, type = 'info') {
+            let container = document.getElementById('toastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+            toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(amount || 0);
+        }
+        
+        async function apiRequest(endpoint, options = {}) {
+            const token = getAuthToken();
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
+            const data = await response.json();
+            
+            if (response.status === 401) {
+                localStorage.clear();
+                window.location.href = 'index.html';
+                throw new Error('Session expired');
+            }
+            if (!response.ok) throw new Error(data.error || 'Request failed');
+            return data;
+        }
+        
+        // Logout function
+        function logout() {
+            localStorage.clear();
+            showToast('Logged out successfully', 'success');
+            setTimeout(() => { window.location.href = 'index.html'; }, 500);
+        }
+        
+        // Refresh dashboard
+        window.refreshDashboard = function() {
+            loadDashboard();
+            showToast('Refreshed', 'success');
+        };
+        
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                // Set user info
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                document.getElementById('userName').textContent = user.name?.split(' ')[0] || 'User';
+                document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { 
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+                });
+                
+                const data = await apiRequest('/reports/dashboard');
+                console.log('Dashboard data:', data);
+                
+                // Update budget
+                if (data.budget) {
+                    document.getElementById('totalBudget').textContent = formatCurrency(data.budget.total);
+                    document.getElementById('spentAmount').textContent = formatCurrency(data.budget.spent);
+                    document.getElementById('remainingAmount').textContent = formatCurrency(data.budget.remaining);
+                    const percent = data.budget.total > 0 ? (data.budget.spent / data.budget.total) * 100 : 0;
+                    document.getElementById('budgetProgress').style.width = `${Math.min(percent, 100)}%`;
+                }
+                
+                // Update health score
+                if (data.health_score !== undefined) {
+                    const score = data.health_score;
+                    document.getElementById('healthScore').textContent = score;
+                    const circumference = 2 * Math.PI * 45;
+                    const offset = circumference - (score / 100) * circumference;
+                    const circle = document.getElementById('healthCircle');
+                    circle.style.strokeDasharray = circumference;
+                    circle.style.strokeDashoffset = offset;
+                    
+                    const msg = document.getElementById('healthMessage');
+                    if (score >= 80) { msg.textContent = 'Excellent! Your pantry is well stocked!'; msg.style.color = '#10b981'; }
+                    else if (score >= 60) { msg.textContent = 'Good, but could use some essentials.'; msg.style.color = '#6366f1'; }
+                    else if (score >= 40) { msg.textContent = 'Needs attention - stock up on essentials.'; msg.style.color = '#f59e0b'; }
+                    else { msg.textContent = 'Critical - please restock your pantry!'; msg.style.color = '#ef4444'; }
+                }
+                
+                // Load alerts
+                await loadAlerts();
+                
+                // Load recommendations
+                await loadRecommendations();
+                
+                // Create chart
+                if (data.spending_chart) {
+                    const ctx = document.getElementById('spendingChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.spending_chart.labels,
+                            datasets: [{
+                                label: 'Monthly Spending',
+                                data: data.spending_chart.data,
+                                borderColor: '#6366f1',
+                                backgroundColor: 'rgba(99,102,241,0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4,
+                                pointRadius: 4,
+                                pointBackgroundColor: '#6366f1',
+                                pointBorderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: { y: { ticks: { callback: v => formatCurrency(v) } } }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to load dashboard', 'error');
+            }
+        }
+        
+        async function loadAlerts() {
+            try {
+                const pantry = await apiRequest('/pantry');
+                const items = pantry.items || [];
+                const lowStock = items.filter(i => i.quantity <= i.minimum_stock && i.minimum_stock > 0);
+                const alertsDiv = document.getElementById('alertsList');
+                
+                if (lowStock.length === 0) {
+                    alertsDiv.innerHTML = '<div class="alert-item success">No alerts - everything looks good!</div>';
+                } else {
+                    alertsDiv.innerHTML = lowStock.map(i => `
+                        <div class="alert-item warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            ${i.item_name} is low (${i.quantity} ${i.unit} left)
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                document.getElementById('alertsList').innerHTML = '<div class="alert-item">Failed to load alerts</div>';
+            }
+        }
+        
+        async function loadRecommendations() {
+            try {
+                const suggestions = await apiRequest('/grocery/suggestions');
+                const recs = suggestions.suggestions || [];
+                const recDiv = document.getElementById('recommendationsList');
+                
+                if (recs.length === 0) {
+                    recDiv.innerHTML = '<div class="recommendation-item">No recommendations at this time.</div>';
+                } else {
+                    recDiv.innerHTML = recs.slice(0, 5).map(r => `
+                        <div class="recommendation-item">
+                            <div>
+                                <strong>${r.item_name}</strong>
+                                <span class="badge ${r.priority === 'high' ? 'badge-danger' : 'badge-info'}">${r.priority}</span>
+                                <p style="font-size:12px; color:var(--gray);">${r.reason}</p>
+                            </div>
+                            <button class="btn-sm btn-outline" onclick="addToGrocery('${r.item_name}', '${r.category}')">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                document.getElementById('recommendationsList').innerHTML = '<div class="recommendation-item">Failed to load recommendations</div>';
+            }
+        }
+        
+        window.addToGrocery = async function(itemName, category) {
+            try {
+                await apiRequest('/grocery', {
+                    method: 'POST',
+                    body: JSON.stringify({ item_name: itemName, category: category || 'Groceries' })
+                });
+                showToast(`${itemName} added to grocery list!`, 'success');
+                loadRecommendations();
+            } catch (error) {
+                if (error.message?.includes('already')) showToast('Item already in list', 'warning');
+                else showToast('Failed to add', 'error');
+            }
+        };
+        
+        // Dark mode toggle
+        function initDarkMode() {
+            const btn = document.getElementById('darkModeToggle');
+            if (!btn) return;
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+            btn.addEventListener('click', () => {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (isDark) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'light');
+                    btn.innerHTML = '<i class="fas fa-moon"></i><span>Dark Mode</span>';
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                    btn.innerHTML = '<i class="fas fa-sun"></i><span>Light Mode</span>';
+                }
+            });
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = getAuthToken();
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+            initDarkMode();
+            loadDashboard();
+            document.getElementById('logoutBtn')?.addEventListener('click', logout);
+        });
+    </script>
+    <script>
+    // Global logout function - Works on every page
+    (function() {
+        // Function to clear all data and logout
+        window.performLogout = function() {
+            // Clear all localStorage
+            localStorage.clear();
+            sessionStorage.clear();
+            
+            // Clear any cookies if present
+            document.cookie.split(";").forEach(function(c) { 
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+            });
+            
+            // Show message
+            alert('Logged out successfully!');
+            
+            // Redirect to login page
+            window.location.href = 'index.html';
+        };
+        
+        // Find logout button and attach event
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                // Remove any existing event listeners
+                const newBtn = logoutBtn.cloneNode(true);
+                logoutBtn.parentNode.replaceChild(newBtn, logoutBtn);
+                
+                // Add new click event
+                newBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (confirm('Are you sure you want to logout?')) {
+                        window.performLogout();
+                    }
+                });
+            }
+        });
+    })();
+    </script>
+</body>
+<svg width="0" height="0" style="position: absolute;">
+    <defs>
+        <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#FF6B4A;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#FFB347;stop-opacity:1" />
+        </linearGradient>
+    </defs>
+</svg>
+</html>

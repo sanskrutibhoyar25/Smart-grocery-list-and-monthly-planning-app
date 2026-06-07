@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backend Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: #f0f0f0; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Backend Connection Test</h1>
+    <button onclick="testBackend()">Test Backend Connection</button>
+    <div id="result"></div>
+
+    <script>
+        async function testBackend() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing connection...';
+            
+            try {
+                // Test 1: Check if backend is reachable
+                const response = await fetch('http://localhost:5000/api/categories');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = '<p class="success">✅ Backend is running!</p>';
+                    resultDiv.innerHTML += '<h3>Categories Response:</h3>';
+                    resultDiv.innerHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    
+                    // Test 2: Try to register a test user
+                    resultDiv.innerHTML += '<h3>Testing Registration...</h3>';
+                    const registerResponse = await fetch('http://localhost:5000/api/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name: 'Test User',
+                            email: `test${Date.now()}@example.com`,
+                            password: '123456'
+                        })
+                    });
+                    const registerData = await registerResponse.json();
+                    
+                    if (registerResponse.ok) {
+                        resultDiv.innerHTML += '<p class="success">✅ Registration works!</p>';
+                        resultDiv.innerHTML += `<pre>${JSON.stringify(registerData, null, 2)}</pre>`;
+                    } else {
+                        resultDiv.innerHTML += `<p class="error">❌ Registration failed: ${registerData.error}</p>`;
+                    }
+                } else {
+                    resultDiv.innerHTML = `<p class="error">❌ Backend returned error: ${data.error}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">❌ Cannot connect to backend! Make sure it's running on http://localhost:5000</p>`;
+                resultDiv.innerHTML += `<p>Error: ${error.message}</p>`;
+                resultDiv.innerHTML += `<p>To fix: Open a terminal and run:</p>`;
+                resultDiv.innerHTML += `<pre>cd C:\\Users\\SP\\OneDrive\\Desktop\\smart-pantry-planner\\smart-pantry-backend\npython simple_app.py</pre>`;
+            }
+        }
+    </script>
+</body>
+</html>

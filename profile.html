@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Smart Pantry Planner</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>Smart Pantry</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="pantry.html" class="nav-item">
+                    <i class="fas fa-boxes"></i>
+                    <span>Pantry</span>
+                </a>
+                <a href="grocery.html" class="nav-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Grocery List</span>
+                </a>
+                <a href="budget.html" class="nav-item">
+                    <i class="fas fa-wallet"></i>
+                    <span>Budget</span>
+                </a>
+                <a href="mealplanner.html" class="nav-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Meal Planner</span>
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="profile.html" class="nav-item active">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="darkModeToggle" class="dark-mode-btn">
+                    <i class="fas fa-moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="greeting">
+                    <h2>My Profile</h2>
+                    <p>Manage your account settings</p>
+                </div>
+            </header>
+            
+            <div class="grid-2">
+                <!-- Profile Information -->
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-user-circle"></i> Profile Information</h3>
+                    <form id="profileForm" onsubmit="event.preventDefault(); updateProfile();">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="profileName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="profileEmail" class="form-control" disabled>
+                            <small style="color: var(--gray);">Email cannot be changed</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Member Since</label>
+                            <input type="text" id="memberSince" class="form-control" disabled>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Update Profile
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Preferences -->
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-sliders-h"></i> Preferences</h3>
+                    <form id="settingsForm" onsubmit="event.preventDefault(); updateSettings();">
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="darkModePref"> Dark Mode
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="notificationsPref"> Enable Notifications
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Currency</label>
+                            <select id="currencyPref" class="form-control">
+                                <option value="USD">USD ($)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                                <option value="INR">INR (₹)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Save Preferences
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Account Statistics -->
+            <div class="card" style="margin-top: 24px;">
+                <h3 class="card-title"><i class="fas fa-chart-bar"></i> Account Statistics</h3>
+                <div class="grid-4" id="accountStats">
+                    <div class="stat-item">
+                        <span class="stat-label">Pantry Items</span>
+                        <span class="stat-value" id="statPantryItems">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Purchases</span>
+                        <span class="stat-value" id="statPurchases">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Spent</span>
+                        <span class="stat-value" id="statTotalSpent">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Meals Planned</span>
+                        <span class="stat-value" id="statMeals">-</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Danger Zone -->
+            <div class="card" style="margin-top: 24px; border-left: 4px solid var(--danger-color);">
+                <h3 class="card-title"><i class="fas fa-exclamation-triangle" style="color: var(--danger-color);"></i> Danger Zone</h3>
+                <p style="color: var(--gray); margin-bottom: 16px;">Once you delete your account, all data will be permanently removed.</p>
+                <button class="btn-danger" onclick="deleteAccount()">
+                    <i class="fas fa-trash-alt"></i> Delete My Account
+                </button>
+            </div>
+        </main>
+    </div>
+    
+    <div id="toastContainer" class="toast-container"></div>
+    
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/profile.js"></script>
+    <script>
+    // Global logout function - Works on every page
+    (function() {
+        // Function to clear all data and logout
+        window.performLogout = function() {
+            // Clear all localStorage
+            localStorage.clear();
+            sessionStorage.clear();
+            
+            // Clear any cookies if present
+            document.cookie.split(";").forEach(function(c) { 
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+            });
+            
+            // Show message
+            alert('Logged out successfully!');
+            
+            // Redirect to login page
+            window.location.href = 'index.html';
+        };
+        
+        // Find logout button and attach event
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                // Remove any existing event listeners
+                const newBtn = logoutBtn.cloneNode(true);
+                logoutBtn.parentNode.replaceChild(newBtn, logoutBtn);
+                
+                // Add new click event
+                newBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (confirm('Are you sure you want to logout?')) {
+                        window.performLogout();
+                    }
+                });
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

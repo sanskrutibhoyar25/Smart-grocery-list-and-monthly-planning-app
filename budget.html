@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Planner - Smart Pantry Planner</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>Smart Pantry</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="pantry.html" class="nav-item">
+                    <i class="fas fa-boxes"></i>
+                    <span>Pantry</span>
+                </a>
+                <a href="grocery.html" class="nav-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Grocery List</span>
+                </a>
+                <a href="budget.html" class="nav-item active">
+                    <i class="fas fa-wallet"></i>
+                    <span>Budget</span>
+                </a>
+                <a href="mealplanner.html" class="nav-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Meal Planner</span>
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="darkModeToggle" class="dark-mode-btn">
+                    <i class="fas fa-moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="greeting">
+                    <h2>Budget Planner</h2>
+                    <p>Track your grocery spending</p>
+                </div>
+            </header>
+            
+            <!-- Budget Summary Cards -->
+            <div class="dashboard-grid" style="margin-bottom: 24px;">
+                <div class="dashboard-card glass">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Monthly Budget</h3>
+                    </div>
+                    <div class="budget-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Budget</span>
+                            <span class="stat-value" id="totalBudget">$0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Spent</span>
+                            <span class="stat-value" id="spentAmount">$0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Remaining</span>
+                            <span class="stat-value highlight" id="remainingAmount">$0</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="budgetProgress" style="width: 0%"></div>
+                    </div>
+                    <div style="margin-top: 16px;">
+                        <button class="btn-primary" onclick="openSetBudgetModal()">
+                            <i class="fas fa-edit"></i> Set Monthly Budget
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card glass">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Category Spending</h3>
+                    </div>
+                    <canvas id="categoryChart" style="max-height: 200px;"></canvas>
+                </div>
+            </div>
+            
+            <!-- Add Expense -->
+            <div class="card" style="margin-bottom: 24px;">
+                <h3 class="card-title"><i class="fas fa-plus-circle"></i> Record Expense</h3>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <input type="text" id="expenseAmount" placeholder="Amount" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <select id="expenseCategory" class="form-control">
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="expenseDesc" placeholder="Description (optional)" class="form-control">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="addExpense()">
+                    <i class="fas fa-save"></i> Record Expense
+                </button>
+            </div>
+            
+            <!-- Budget History Chart -->
+            <div class="card">
+                <h3 class="card-title"><i class="fas fa-history"></i> Spending Trend</h3>
+                <canvas id="trendChart" style="max-height: 300px;"></canvas>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Set Budget Modal -->
+    <div id="budgetModal" class="modal">
+        <div class="modal-content">
+            <h3>Set Monthly Budget</h3>
+            <form onsubmit="event.preventDefault(); setBudget();">
+                <div class="form-group">
+                    <label>Month</label>
+                    <input type="month" id="budgetMonth" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Budget Amount ($)</label>
+                    <input type="number" step="0.01" id="budgetAmount" class="form-control" required>
+                </div>
+                <div class="form-group" style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn-primary">Save</button>
+                    <button type="button" class="btn-outline" onclick="closeBudgetModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="toastContainer" class="toast-container"></div>
+    
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/budget.js"></script>
+    <script>
+    // Global logout function - Works on every page
+    (function() {
+        // Function to clear all data and logout
+        window.performLogout = function() {
+            // Clear all localStorage
+            localStorage.clear();
+            sessionStorage.clear();
+            
+            // Clear any cookies if present
+            document.cookie.split(";").forEach(function(c) { 
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+            });
+            
+            // Show message
+            alert('Logged out successfully!');
+            
+            // Redirect to login page
+            window.location.href = 'index.html';
+        };
+        
+        // Find logout button and attach event
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                // Remove any existing event listeners
+                const newBtn = logoutBtn.cloneNode(true);
+                logoutBtn.parentNode.replaceChild(newBtn, logoutBtn);
+                
+                // Add new click event
+                newBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (confirm('Are you sure you want to logout?')) {
+                        window.performLogout();
+                    }
+                });
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
